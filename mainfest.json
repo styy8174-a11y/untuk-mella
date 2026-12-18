@@ -1,0 +1,10 @@
+{
+  "name": "The MELDA Archive",
+  "short_name": "MELDA",
+  "description": "Arsip kecil tentang Mella dan Afda.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080b1c",
+  "theme_color": "#080b1c",
+  "orientation": "portrait"
+}
