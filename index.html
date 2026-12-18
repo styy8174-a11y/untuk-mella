@@ -1,907 +1,344 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>The MELDA Archive</title>
-<meta name="description" content="Beberapa kenangan layak punya tempat melampaui waktu. Arsip kecil tentang Mella dan Afda.">
-<meta name="theme-color" content="#080b1c">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>The MELDA Archive</title>
+  <meta name="description" content="Arsip kecil tentang Mella dan Afda.">
+  <meta name="theme-color" content="#080b1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070917;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-hover: rgba(255, 255, 255, 0.09);
+      --border: rgba(198, 183, 255, 0.16);
+      --text: #f3f1ff;
+      --muted: #a6a2c4;
+      --accent: #b794f6;
+      --accent-2: #f472b6;
+      --ok: #34d399;
+      --radius: 20px;
+    }
 
-<style>
-:root {
-    --bg: #070917;
-    --surface: rgba(255, 255, 255, 0.05);
-    --surface-hover: rgba(255, 255, 255, 0.09);
-    --border: rgba(198, 183, 255, 0.16);
-    --purple: #9b83e8;
-    --lavender: #c6b7ff;
-    --pink: #ff9ec4;
-    --blue: #8bb9f5;
-    --white: #f7f5ff;
-    --muted: #9e9cb8;
-    --radius: 24px;
-}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
+    body {
+      background: radial-gradient(circle at top right, #1b1740 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 60px;
+      line-height: 1.5;
+    }
 
-html { scroll-behavior: smooth; }
+    .container { max-width: 680px; margin: 0 auto; }
 
-body {
-    background: var(--bg);
-    color: var(--white);
-    font-family: 'DM Sans', sans-serif;
-    overflow-x: hidden;
-    padding-bottom: 110px;
-    min-height: 100vh;
-}
+    /* PIN & Riddle Overlay */
+    #lockScreen {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 999;
+    }
+    .lock-card {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 28px; padding: 28px 24px; width: 100%; max-width: 380px;
+      text-align: center; backdrop-filter: blur(12px);
+    }
+    .lock-card h1 { font-size: 22px; margin-bottom: 6px; }
+    .lock-card p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    .lock-input {
+      width: 100%; padding: 14px; border-radius: 14px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.3);
+      color: var(--text); font-size: 16px; text-align: center;
+      margin-bottom: 12px; outline: none;
+    }
+    .lock-input:focus { border-color: var(--accent); }
+    .err { color: #fb7185; font-size: 13px; margin-top: 8px; min-height: 18px; }
 
-/* BACKGROUND AURORA */
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    background:
-        radial-gradient(circle at 12% 10%, rgba(155, 131, 232, 0.25), transparent 40%),
-        radial-gradient(circle at 88% 30%, rgba(139, 185, 245, 0.16), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(255, 158, 196, 0.12), transparent 45%),
-        linear-gradient(160deg, #070917, #0e1129, #080a19);
-}
+    /* App Header */
+    .app-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; padding: 4px 2px;
+    }
+    .greeting { font-size: 20px; font-weight: 700; }
+    .sub-greeting { font-size: 13px; color: var(--muted); }
+    .badge-days {
+      background: rgba(183, 148, 246, 0.14); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 14px; font-size: 12px;
+      font-weight: 600; color: var(--accent); text-align: right;
+    }
 
-.stars-layer { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
-.twinkle-star { position: absolute; background: #fff; border-radius: 50%; opacity: .5; animation: twinkle ease-in-out infinite alternate; }
-@keyframes twinkle { 0% { opacity: .1; transform: scale(.7); } 100% { opacity: .9; transform: scale(1.2); } }
+    /* Bento Grid */
+    .bento {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      backdrop-filter: blur(10px);
+    }
+    .card.full { grid-column: 1 / -1; }
+    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .card p.desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
 
-/* PIN LOCK SCREEN */
-#pinOverlay {
-    position: fixed; inset: 0; z-index: 99999;
-    background: radial-gradient(circle at top, #181c3a 0%, #070917 80%);
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px; transition: opacity .5s ease, visibility .5s ease;
-}
-#pinOverlay.unlocked { opacity: 0; visibility: hidden; pointer-events: none; }
-.pin-card {
-    max-width: 360px; width: 100%; padding: 36px 26px;
-    background: rgba(255,255,255,.045); border: 1px solid rgba(198,183,255,.25);
-    border-radius: 30px; backdrop-filter: blur(22px); text-align: center;
-    box-shadow: 0 24px 60px rgba(0,0,0,.6);
-}
-.pin-badge { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--lavender); margin-bottom: 10px; font-weight: 600; }
-.pin-card h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 8px; }
-.pin-hint { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
-.pin-input {
-    width: 100%; padding: 14px; font-size: 22px; letter-spacing: 10px; text-align: center;
-    color: var(--white); background: rgba(255,255,255,.06);
-    border: 1px solid rgba(198,183,255,.35); border-radius: 16px; outline: none; margin-bottom: 14px;
-}
-.pin-btn {
-    width: 100%; padding: 14px; border: none; border-radius: 16px;
-    background: linear-gradient(135deg, #a692ff, #7aa8ff);
-    color: #070917; font-weight: 700; font-size: 13px; letter-spacing: 1.5px;
-    text-transform: uppercase; cursor: pointer; transition: transform .15s;
-}
-.pin-btn:active { transform: scale(0.96); }
-.pin-error { color: #ff8fa3; font-size: 12px; margin-top: 12px; min-height: 18px; }
+    /* Inputs & Buttons */
+    input[type="text"], textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.28);
+      color: var(--text); font-size: 14px; outline: none; margin-bottom: 10px;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 8px 0; }
 
-/* APP HEADER */
-.app-header {
-    position: sticky; top: 0; z-index: 900;
-    padding: 16px 20px 12px;
-    display: flex; align-items: center; justify-content: space-between;
-    background: linear-gradient(to bottom, rgba(7,9,23,0.92), rgba(7,9,23,0));
-    backdrop-filter: blur(12px);
-}
-.app-header-left { display: flex; flex-direction: column; gap: 2px; }
-.app-greeting { font-size: 12px; color: var(--lavender); font-weight: 500; }
-.app-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; color: #fff; }
-.app-avatar {
-    width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
-    border: 2px solid rgba(198,183,255,.45); box-shadow: 0 0 14px rgba(155,131,232,.4);
-}
+    .btn {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b0918; font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08); color: var(--text);
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
 
-/* APP SHELL CONTAINER */
-.app-container {
-    width: 100%;
-    max-width: 520px;
-    margin: 0 auto;
-    padding: 8px 16px 20px;
-}
+    .check-item {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; margin-bottom: 8px; cursor: pointer;
+    }
+    .check-item input { width: 17px; height: 17px; accent-color: var(--ok); }
 
-/* TAB VIEWS */
-.tab-view { display: none; }
-.tab-view.active {
-    display: block;
-    animation: appSpring .38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes appSpring {
-    from { opacity: 0; transform: translateY(16px) scale(0.985); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
+    .result-box {
+      background: rgba(0,0,0,0.25); border: 1px dashed var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 14px;
+      color: var(--accent); margin-bottom: 10px; min-height: 40px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+    }
 
-/* BENTO GRID & CARDS */
-.bento-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 12px;
-}
-.bento-full { grid-column: span 2; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1a1833; border: 1px solid var(--ok); color: var(--ok);
+      padding: 12px 18px; border-radius: 14px; font-size: 14px; font-weight: 600;
+      display: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
 
-.card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px 18px;
-    backdrop-filter: blur(18px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    transition: transform .15s ease, background .2s ease;
-    position: relative;
-    overflow: hidden;
-}
-.card:active { transform: scale(0.985); }
-
-.card-hero {
-    background: linear-gradient(145deg, rgba(155,131,232,0.22), rgba(139,185,245,0.08));
-    border-color: rgba(198,183,255,0.32);
-    text-align: center;
-    padding: 28px 20px;
-}
-.est-badge {
-    display: inline-block; font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
-    padding: 5px 12px; border-radius: 999px; background: rgba(198,183,255,0.14);
-    color: var(--lavender); margin-bottom: 14px; font-weight: 600;
-}
-.hero-title {
-    font-family: 'Playfair Display', serif; font-size: 40px; line-height: 1.08;
-    background: linear-gradient(110deg, #fff, #c6b7ff, #8bb9f5);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.hero-sub { font-family: 'Playfair Display', serif; font-style: italic; font-size: 16px; color: #d5ceff; margin-top: 8px; }
-
-.label {
-    font-size: 10px; letter-spacing: 2.2px; text-transform: uppercase;
-    color: var(--lavender); font-weight: 700; margin-bottom: 8px; display: block;
-}
-.card-title { font-family: 'Playfair Display', serif; font-size: 19px; color: #fff; margin-bottom: 8px; font-weight: 500; }
-.card-text { font-size: 13px; color: rgba(247,245,255,0.78); line-height: 1.65; }
-
-/* COUNTER MINI */
-.counter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-.c-box {
-    background: rgba(255,255,255,0.055); border: 1px solid rgba(198,183,255,0.18);
-    border-radius: 16px; padding: 12px 4px; text-align: center;
-}
-.c-num { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--lavender); display: block; font-weight: 600; }
-.c-unit { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-
-/* BUTTONS & INPUTS */
-.btn-pill {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    width: 100%; padding: 12px 16px; margin-top: 12px; border-radius: 14px;
-    border: 1px solid rgba(198,183,255,0.35);
-    background: linear-gradient(135deg, rgba(155,131,232,0.35), rgba(139,185,245,0.2));
-    color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform .15s;
-}
-.btn-pill:active { transform: scale(0.96); }
-
-.btn-chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.chip-btn {
-    padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(198,183,255,0.25);
-    background: rgba(255,255,255,0.05); color: #fff; font-size: 12px; cursor: pointer; transition: .2s;
-}
-.chip-btn.active, .chip-btn:active { background: rgba(155,131,232,0.45); border-color: var(--lavender); }
-
-.app-input, .app-textarea {
-    width: 100%; margin-top: 10px; padding: 12px 14px; border-radius: 14px;
-    border: 1px solid rgba(198,183,255,0.28); background: rgba(255,255,255,0.06);
-    color: #fff; font-size: 13px; outline: none; font-family: inherit;
-}
-.app-textarea { min-height: 78px; resize: vertical; }
-
-.result-box {
-    margin-top: 10px; padding: 13px; border-radius: 16px;
-    background: rgba(198,183,255,0.08); border: 1px dashed rgba(198,183,255,0.3);
-    font-size: 13px; color: #fff; line-height: 1.55; text-align: center;
-}
-
-/* CHECKLIST ITEMS */
-.check-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-.check-item {
-    display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-radius: 14px;
-    background: rgba(255,255,255,0.045); border: 1px solid rgba(198,183,255,0.16);
-    font-size: 12.5px; cursor: pointer; transition: .2s;
-}
-.check-item input { width: 17px; height: 17px; accent-color: var(--lavender); flex-shrink: 0; }
-.check-item.done span { text-decoration: line-through; opacity: .5; }
-
-/* PHOTO GRID */
-.photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
-.photo-card {
-    position: relative; aspect-ratio: 4/5; border-radius: 18px; overflow: hidden;
-    border: 1px solid rgba(198,183,255,0.2); cursor: pointer;
-}
-.photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.photo-tag {
-    position: absolute; bottom: 0; left: 0; right: 0; padding: 8px 10px;
-    background: linear-gradient(to top, rgba(7,9,23,0.9), transparent);
-    font-size: 10px; letter-spacing: 1px; font-weight: 600;
-}
-
-/* ABOUT PHOTO */
-.about-photo {
-    width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: center 22%;
-    border-radius: 18px; margin-bottom: 14px; border: 1px solid rgba(198,183,255,0.25);
-}
-
-/* TIMELINE LIST */
-.timeline { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.tl-item {
-    padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,0.045);
-    border-left: 3px solid var(--lavender);
-}
-.tl-item strong { display: block; font-size: 13px; color: #fff; margin-bottom: 2px; }
-.tl-item span { font-size: 12px; color: var(--muted); line-height: 1.5; }
-
-/* OTD BANNER */
-.otd-banner {
-    display: none; margin-bottom: 12px; padding: 12px 16px; border-radius: 18px;
-    background: linear-gradient(135deg, rgba(155,131,232,0.35), rgba(255,158,196,0.25));
-    border: 1px solid rgba(255,190,215,0.45); font-size: 12.5px; text-align: center; font-weight: 500;
-}
-
-/* LOVE METER BAR */
-.meter-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 10px; }
-.meter-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #9b83e8, #c6b7ff, #ff9ec4); transition: width .25s ease; }
-
-/* MUSIC FLOATING PILL */
-.music-pill {
-    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
-    z-index: 1500; display: flex; align-items: center; gap: 10px;
-    padding: 7px 14px 7px 7px; border-radius: 999px;
-    background: rgba(14,17,41,0.92); backdrop-filter: blur(18px);
-    border: 1px solid rgba(198,183,255,0.32); box-shadow: 0 10px 28px rgba(0,0,0,0.5);
-    cursor: pointer; max-width: calc(100% - 32px);
-}
-.m-icon {
-    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
-    background: linear-gradient(135deg, var(--purple), var(--blue));
-    color: #070917; font-size: 11px; font-weight: bold;
-    display: flex; align-items: center; justify-content: center;
-}
-.m-info { display: flex; flex-direction: column; }
-.m-title { font-size: 11px; font-weight: 600; color: #fff; line-height: 1.2; }
-.m-sub { font-size: 9px; color: var(--lavender); }
-
-/* BOTTOM DOCK NAV */
-.bottom-dock {
-    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-    width: calc(100% - 24px); max-width: 460px; padding: 8px;
-    background: rgba(14,17,41,0.92); backdrop-filter: blur(22px);
-    border: 1px solid rgba(255,255,255,0.14); border-radius: 26px;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-    z-index: 2000; box-shadow: 0 14px 40px rgba(0,0,0,0.6);
-}
-.dock-btn {
-    background: transparent; border: none; color: rgba(255,255,255,0.5);
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 8px 4px; border-radius: 18px; font-size: 10px; font-weight: 600;
-    cursor: pointer; transition: all .22s ease;
-}
-.dock-btn .icon { font-size: 18px; transition: transform .22s ease; }
-.dock-btn.active { color: #fff; background: rgba(155,131,232,0.28); }
-.dock-btn.active .icon { transform: translateY(-2px) scale(1.1); }
-
-/* MODALS */
-.modal-bg {
-    display: none; position: fixed; inset: 0; z-index: 10000;
-    background: rgba(5,7,18,0.85); backdrop-filter: blur(14px);
-    align-items: center; justify-content: center; padding: 20px;
-}
-.modal-bg.active { display: flex; }
-.modal-sheet {
-    max-width: 460px; width: 100%; max-height: 82vh; overflow-y: auto;
-    padding: 28px 22px; border-radius: 28px; position: relative;
-    background: linear-gradient(165deg, rgba(22,25,54,0.98), rgba(11,13,30,0.99));
-    border: 1px solid rgba(198,183,255,0.35);
-}
-.modal-close {
-    position: absolute; top: 14px; right: 18px; background: rgba(255,255,255,0.08);
-    border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%;
-    font-size: 20px; cursor: pointer;
-}
-.modal-sheet h3 { font-family: 'Playfair Display', serif; color: var(--lavender); font-size: 22px; margin-bottom: 14px; }
-.modal-sheet p { font-size: 13.5px; line-height: 1.8; margin-bottom: 12px; color: rgba(255,255,255,0.92); }
-.lightbox-img { max-width: 92vw; max-height: 82vh; border-radius: 20px; }
-
-/* PARTICLES */
-.rain-p { position: fixed; top: -40px; pointer-events: none; z-index: 99999; animation: fall linear forwards; }
-@keyframes fall { 0% { transform: translateY(-5vh); opacity: 1; } 100% { transform: translateY(110vh) rotate(24deg); opacity: 0; } }
-
-.secret-box {
-    display: none; margin-top: 12px; padding: 14px; border-radius: 16px;
-    background: rgba(155,131,232,0.18); border: 1px solid rgba(198,183,255,0.4);
-    font-size: 13px; line-height: 1.65;
-}
-.foot-note { text-align: center; font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-top: 20px; }
-</style>
+    .hidden { display: none !important; }
+    @media (max-width: 520px) {
+      .bento { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="stars-layer" id="starsLayer"></div>
+  <!-- LAYAR KUNCI -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div id="stepPin">
+        <h1>The MELDA Archive</h1>
+        <p>Masukkan PIN rahasia kita dulu ya.</p>
+        <input type="password" id="pinInput" class="lock-input" placeholder="••••••" inputmode="numeric">
+        <button class="btn" onclick="cekPin()">Masuk</button>
+        <div id="pinErr" class="err"></div>
+      </div>
 
-<!-- PIN SCREEN -->
-<div id="pinOverlay">
-    <div class="pin-card">
-        <div class="pin-badge">Arsip Pribadi</div>
-        <h2>The MELDA Archive</h2>
-        <p class="pin-hint">Masukkan 6 digit tanggal spesial kita (DDMMYY)</p>
-        <input type="password" id="pinInput" class="pin-input" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off">
-        <button type="button" class="pin-btn" onclick="checkPin()">Buka Aplikasi</button>
-        <div class="pin-error" id="pinError"></div>
+      <div id="stepRiddle" class="hidden">
+        <h1>Gembok Rahasia</h1>
+        <p>Tempat yang jadi saksi pertama kita ketemu lagi?</p>
+        <input type="text" id="riddleInput" class="lock-input" placeholder="Ketik jawabannya...">
+        <button class="btn" onclick="cekRiddle()">Buka Arsip</button>
+        <div id="riddleErr" class="err"></div>
+      </div>
     </div>
-</div>
+  </div>
 
-<!-- APP HEADER -->
-<header class="app-header">
-    <div class="app-header-left">
-        <span class="app-greeting" id="appGreeting">Hai, Mella 💜</span>
-        <span class="app-title">The MELDA Archive</span>
-    </div>
-    <img src="IMG-20261125-WA0002%20%281%29.jpg" alt="Mella" class="app-avatar" onclick="switchTab('story')">
-</header>
+  <!-- APLIKASI UTAMA -->
+  <main id="appMain" class="container hidden">
+    <header class="app-header">
+      <div>
+        <div class="greeting" id="sapaan">Halo, Mella</div>
+        <div class="sub-greeting">Ruang kecil khusus buat kamu ✨</div>
+      </div>
+      <div class="badge-days" id="hitungHari">0 Hari<br>Bersama</div>
+    </header>
 
-<!-- MAIN APP CONTENT -->
-<main class="app-container">
+    <section class="bento">
+      <!-- 1. Pengukur Cinta -->
+      <div class="card">
+        <h2>💗 Pengukur Cinta</h2>
+        <p class="desc">Seberapa besar rasa kamu hari ini? <strong id="nilaiCinta">85%</strong></p>
+        <input type="range" id="rangeCinta" min="0" max="100" value="85" oninput="document.getElementById('nilaiCinta').textContent = this.value + '%'">
+        <input type="text" id="alasanCinta" placeholder="Tulis alasannya hari ini...">
+        <button class="btn" onclick="kirimRespons('Pengukur Cinta', `Nilai: ${rangeCinta.value}%\nAlasan: ${alasanCinta.value || '-'}`)">Kirim ke Afda</button>
+      </div>
 
-    <!-- ==================== TAB 1: BERANDA ==================== -->
-    <div class="tab-view active" id="tab-home">
-        <div class="otd-banner" id="otdBanner"></div>
+      <!-- 2. Lagi Gabut -->
+      <div class="card">
+        <h2>🎲 Lagi Gabut?</h2>
+        <p class="desc">Klik buat ide kegiatan acak atau tulis maumu.</p>
+        <div class="result-box" id="hasilGabut">Belum diacak</div>
+        <button class="btn btn-ghost" onclick="acakGabut()">Acak Kegiatan</button>
+        <input type="text" id="ketikGabut" placeholder="Atau kamu lagi pengen ngapain?">
+        <button class="btn" onclick="kirimRespons('Lagi Gabut', `Ide acak: ${hasilGabut.textContent}\nKeinginan Mella: ${ketikGabut.value || '-'}`)">Kirim ke Afda</button>
+      </div>
 
-        <div class="bento-grid">
-            <div class="card card-hero bento-full">
-                <div class="est-badge">EST. 13 · 11 · 2026</div>
-                <h1 class="hero-title">My Favorite<br>Human.</h1>
-                <div class="hero-sub">A little place dedicated to you.</div>
-            </div>
+      <!-- 3. Pengingat Kesehatan Harian -->
+      <div class="card full">
+        <h2>🩺 Pengingat Kesehatan Harian</h2>
+        <p class="desc">Jangan telat makan, jaga lambung, dan kabari kalau ada yang dirasa nggak enak ya.</p>
+        <label class="check-item"><input type="checkbox" id="cekMakan"> Sudah makan tepat waktu</label>
+        <label class="check-item"><input type="checkbox" id="cekAir"> Sudah minum air putih yang cukup</label>
+        <label class="check-item"><input type="checkbox" id="cekIstirahat"> Sudah istirahat / nggak begadang</label>
+        <textarea id="keluhanKesehatan" placeholder="Ada keluhan hari ini? (misal: perut perih, pusing, mual, dll.) Tulis di sini ya..."></textarea>
+        <button class="btn" onclick="kirimKesehatan()">Kirim Laporan Kesehatan</button>
+      </div>
 
-            <!-- COUNTER -->
-            <div class="card bento-full">
-                <span class="label">Sudah Bersama Sejak 13 · 11 · 2026</span>
-                <div class="counter-row">
-                    <div class="c-box"><span class="c-num" id="cDays">0</span><span class="c-unit">Hari</span></div>
-                    <div class="c-box"><span class="c-num" id="cHours">0</span><span class="c-unit">Jam</span></div>
-                    <div class="c-box"><span class="c-num" id="cMinutes">0</span><span class="c-unit">Menit</span></div>
-                    <div class="c-box"><span class="c-num" id="cSeconds">0</span><span class="c-unit">Detik</span></div>
-                </div>
-            </div>
+      <!-- 4. Mau Makan Apa -->
+      <div class="card">
+        <h2>🍜 Mau Makan Apa?</h2>
+        <p class="desc">Biar nggak bingung mikir makan apa.</p>
+        <div class="result-box" id="hasilMakan">Belum dipilih</div>
+        <button class="btn btn-ghost" onclick="acakMakan()">Acak Menu</button>
+        <input type="text" id="requestMakan" placeholder="Atau lagi ngidam makan apa?">
+        <button class="btn" onclick="kirimRespons('Mau Makan Apa', `Hasil acak: ${hasilMakan.textContent}\nRequest Mella: ${requestMakan.value || '-'}`)">Kirim ke Afda</button>
+      </div>
 
-            <!-- PESAN HARIAN -->
-            <div class="card bento-full">
-                <span class="label">Pesan Hari Ini</span>
-                <div class="result-box" id="dailyMsgBox" style="margin-top:4px;font-style:italic;"></div>
-            </div>
+      <!-- 5. Daftar Keinginan Bersama -->
+      <div class="card">
+        <h2>🌠 Wishlist Bersama</h2>
+        <p class="desc">Tulis tempat atau hal yang pengen kita lakuin bareng.</p>
+        <input type="text" id="wishlistBaru" placeholder="Contoh: Keliling Jogja malam, foto box...">
+        <select id="prioritasWishlist">
+          <option value="Pengen Banget">Prioritas: Pengen Banget</option>
+          <option value="Santai / Kapan-kapan">Prioritas: Kapan-kapan</option>
+        </select>
+        <button class="btn" onclick="kirimRespons('Wishlist Bersama', `Keinginan: ${wishlistBaru.value || '-'}\nPrioritas: ${prioritasWishlist.value}`)">Simpan & Kirim</button>
+      </div>
 
-            <!-- PENGUKUR SAYANG -->
-            <div class="card">
-                <span class="label">Pengukur Sayang</span>
-                <div id="loveMeterText" style="font-family:'Playfair Display',serif;font-size:24px;color:var(--lavender);margin-top:4px;">0%</div>
-                <div class="meter-track"><div class="meter-fill" id="loveMeterBar"></div></div>
-                <button class="btn-pill" onclick="boostLoveMeter()">Tambah 💜</button>
-            </div>
+      <!-- 6. Kotak Pesan / Respons Langsung -->
+      <div class="card full">
+        <h2>💬 Pesan Buat Afda</h2>
+        <p class="desc">Tulis apa aja yang kamu rasain atau tanggapanmu tentang web ini. Langsung terkirim tanpa harus keluar ke WhatsApp.</p>
+        <textarea id="pesanBebas" placeholder="Tulis pesan atau curhatan kamu di sini..."></textarea>
+        <button class="btn" onclick="kirimRespons('Pesan Langsung', pesanBebas.value || '(kosong)')">Kirim Pesan</button>
+      </div>
+    </section>
+  </main>
 
-            <!-- LAGI GABUT -->
-            <div class="card">
-                <span class="label">Lagi Gabut?</span>
-                <div id="gabutBox" style="font-size:12px;color:#fff;min-height:46px;line-height:1.45;margin-top:4px;">Acak ide random sekarang!</div>
-                <button class="btn-pill" onclick="spinGabut()">Acak ✨</button>
-            </div>
+  <div id="toast" class="toast">Terkirim ke Afda!</div>
 
-            <!-- MOOD TRACKER -->
-            <div class="card bento-full">
-                <span class="label">Suasana Hati Sekarang</span>
-                <div class="btn-chip-group">
-                    <button class="chip-btn" onclick="setMood('seneng', this)">😊 Seneng</button>
-                    <button class="chip-btn" onclick="setMood('kangen', this)">🥺 Kangen</button>
-                    <button class="chip-btn" onclick="setMood('capek', this)">😮‍💨 Capek</button>
-                    <button class="chip-btn" onclick="setMood('lapar', this)">🍜 Lapar</button>
-                </div>
-                <div id="moodReply" style="font-size:12.5px;color:var(--lavender);margin-top:10px;font-style:italic;"></div>
-            </div>
+  <script>
+    // ========================================================
+    // KONFIGURASI UTAMA (Nanti ganti Access Key Web3Forms di sini)
+    // ========================================================
+    const WEB3FORMS_ACCESS_KEY = "GANTI_DENGAN_ACCESS_KEY_WEB3FORMS";
+    const PIN_BENAR = "131126";
+    const JAWABAN_RIDDLE = ["alwa", "alun alun wates"];
+    const TANGGAL_JADIAN = new Date("2026-11-13");
 
-            <!-- CHECKLIST KESEHATAN -->
-            <div class="card bento-full">
-                <span class="label">Pengingat Kesehatan Harian</span>
-                <h3 class="card-title">Jaga Badan Ya, Mella</h3>
-                <p class="card-text">Dicicil pelan-pelan aja, aku cuma pengen kamu sehat dan tenang.</p>
-                <ul class="check-list" id="healthList">
-                    <li class="check-item"><input type="checkbox" data-h="h1"><span>Sudah makan (jangan biarin lambung kosong)</span></li>
-                    <li class="check-item"><input type="checkbox" data-h="h2"><span>Sudah minum air putih yang cukup</span></li>
-                    <li class="check-item"><input type="checkbox" data-h="h3"><span>Sudah minum obat / vitamin sesuai arahan dokter</span></li>
-                    <li class="check-item"><input type="checkbox" data-h="h4"><span>Kurangin rokok &amp; minuman berat buat badan</span></li>
-                    <li class="check-item"><input type="checkbox" data-h="h5"><span>Istirahat cukup &amp; nggak begadang malam ini</span></li>
-                </ul>
-                <div class="result-box" id="healthMsg" style="font-size:12px;color:var(--lavender);"></div>
-            </div>
-
-            <!-- COUNTDOWN -->
-            <div class="card bento-full">
-                <span class="label">Hari Penting Kita</span>
-                <div id="specialCountdowns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;"></div>
-            </div>
-        </div>
-        <div class="foot-note">THE MELDA ARCHIVE · DIBUKA <span id="visitCount">1</span> KALI</div>
-    </div>
-
-    <!-- ==================== TAB 2: CERITA ==================== -->
-    <div class="tab-view" id="tab-story">
-        <div class="bento-grid">
-            <div class="card bento-full">
-                <span class="label">Tentang Kamu</span>
-                <img src="IMG-20261125-WA0002%20%281%29.jpg" alt="Mella" class="about-photo">
-                <h3 class="card-title">Mella Ayu Putri Rahmawati</h3>
-                <p class="card-text">Mungkin kamu nggak pernah sadar seberapa istimewa dirimu. Aku suka caramu berdiri mandiri, tapi di saat yang sama bisa tiba-tiba manja dan selalu punya seribu cerita untuk dibagi.</p>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Bab 01 · Awal Cerita</span>
-                <h3 class="card-title">Dari 2020 ke 2026</h3>
-                <p class="card-text">Berawal dari obrolan singkat di WhatsApp sekitar tahun 2020–2021 tanpa pernah bertatap muka. Sempat menjauh, hingga akhirnya bertemu kembali di 2026 dan resmi memulai cerita pada 13 November 2026.</p>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Serba Pertama Kita</span>
-                <div class="timeline">
-                    <div class="tl-item"><strong>Pertama Kenal di WhatsApp</strong><span>Tahun 2020 / 2021 — nggak nyangka balik lagi di 2026 💜</span></div>
-                    <div class="tl-item"><strong>Pertama Ketemu 2026</strong><span>Di Alwa (Alun-Alun Wates), ditemenin Nescafe Es Cap.</span></div>
-                    <div class="tl-item"><strong>Makanan Pertama Bareng</strong><span>Nasi Goreng (Nasgor)! Sederhana tapi paling berkesan.</span></div>
-                </div>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Jejak Kencan Kita</span>
-                <div class="timeline">
-                    <div class="tl-item"><strong>Alun-Alun Wates (Alwa)</strong><span>Awal semua cerita kita di 2026.</span></div>
-                    <div class="tl-item"><strong>Pondok Inspirasi</strong><span>Ngobrol santai sampai waktu nggak berasa.</span></div>
-                    <div class="tl-item"><strong>Taman Langit Dieng</strong><span>Udara dingin, pemandangan cantik.</span></div>
-                    <div class="tl-item"><strong>Ibarbo Park &amp; Hutan Pinus Pengger</strong><span>Jalan-jalan seru dan foto-foto bareng.</span></div>
-                </div>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Alasan Kecil</span>
-                <div class="result-box" id="reasonText" style="font-style:italic;">Klik tombol di bawah buat lihat alasannya 💜</div>
-                <button class="btn-pill" onclick="nextReason()">Lihat Alasan Lain</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== TAB 3: GALERI ==================== -->
-    <div class="tab-view" id="tab-memories">
-        <div class="card">
-            <span class="label">Arsip Foto Kita</span>
-            <h3 class="card-title">Kenangan dalam Bingkai</h3>
-            <p class="card-text">Ketuk foto buat memperbesar.</p>
-            <div class="photo-grid" id="autoMemoriesGrid"></div>
-            <button class="btn-pill" id="toggleMemoriesBtn" onclick="toggleAllMemories()">Lihat Semua 53 Foto ↓</button>
-        </div>
-    </div>
-
-    <!-- ==================== TAB 4: KITA ==================== -->
-    <div class="tab-view" id="tab-routine">
-        <div class="bento-grid">
-            <div class="card bento-full">
-                <span class="label">Mau Makan Apa?</span>
-                <div class="result-box" id="foodResult" style="font-family:'Playfair Display',serif;font-size:19px;">Klik tombol buat ngacak menu!</div>
-                <button class="btn-pill" onclick="spinFood()">Acak Menu Hari Ini 🍜</button>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Rutinitas Kecil</span>
-                <h3 class="card-title">Tontonan Wajib Pas Makan</h3>
-                <div class="btn-chip-group">
-                    <a href="https://youtu.be/fchfaFO9Z4M?t=1030" target="_blank" class="chip-btn">DHOT DESIGN ↗</a>
-                    <a href="https://youtu.be/_koJRO-0zsM?t=418" target="_blank" class="chip-btn">TEKOTOK ↗</a>
-                </div>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Siapa yang Lebih...?</span>
-                <div class="result-box" id="gameQuestion">Klik tombol buat mulai main!</div>
-                <div id="gameAnswer" style="font-size:12px;color:var(--lavender);text-align:center;margin-top:8px;font-style:italic;"></div>
-                <button class="btn-pill" onclick="nextGameQ()">Pertanyaan Selanjutnya 🎲</button>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Daftar Keinginan Bersama</span>
-                <ul class="check-list" id="bucketList">
-                    <li class="check-item"><input type="checkbox" data-id="b1"><span>Makan bareng maraton DHOT DESIGN &amp; TEKOTOK</span></li>
-                    <li class="check-item"><input type="checkbox" data-id="b2"><span>Maskeran bareng lagi &amp; bikin video kocak</span></li>
-                    <li class="check-item"><input type="checkbox" data-id="b3"><span>Nyobain tempat makan atau kafe baru</span></li>
-                    <li class="check-item"><input type="checkbox" data-id="b4"><span>Foto bareng lebih banyak biar galeri makin penuh</span></li>
-                    <li class="check-item"><input type="checkbox" data-id="b5"><span>Rayain 1 tahun sejak 13 November 2026</span></li>
-                </ul>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Kirim Permintaan</span>
-                <h3 class="card-title">Mau Makan / Jalan Ke Mana?</h3>
-                <textarea class="app-textarea" id="reqText" placeholder="Contoh: Pengen makan seblak / naspad / jalan ke mana..."></textarea>
-                <button class="btn-pill" onclick="sendWARequest()">Kirim ke WhatsApp Afda 💌</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== TAB 5: SURAT ==================== -->
-    <div class="tab-view" id="tab-letter">
-        <div class="bento-grid">
-            <div class="card card-hero bento-full">
-                <span class="label">Surat Utama</span>
-                <h3 class="card-title" style="font-size:24px;">Untuk Mella,</h3>
-                <p class="card-text">Terima kasih sudah hadir kembali di 2026 dan berjalan bersamaku sejak 13 November 2026. Ada sesuatu yang pengen banget aku sampaikan dari hati.</p>
-                <button class="btn-pill" onclick="openModal('letterModal')">✉ Buka Surat Rahasia</button>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Kotak Anti-Overthinking</span>
-                <h3 class="card-title">Kalau Pikiran Kamu Lagi Ramai</h3>
-                <div class="result-box" id="overthinkBox" style="font-size:13px;">Klik tombol di bawah kapan pun kamu ngerasa ragu atau lagi kepikiran ya.</div>
-                <button class="btn-pill" onclick="nextOverthink()">Ambil Kalimat Penenang 🤍</button>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Buka Saat...</span>
-                <div class="btn-chip-group" style="display:grid;grid-template-columns:repeat(2,1fr);">
-                    <button class="chip-btn" style="padding:12px;" onclick="openOW('capek')">😮‍💨 Lagi Capek</button>
-                    <button class="chip-btn" style="padding:12px;" onclick="openOW('kangen')">🥺 Lagi Kangen</button>
-                    <button class="chip-btn" style="padding:12px;" onclick="openOW('bete')">😤 Lagi Bete</button>
-                    <button class="chip-btn" style="padding:12px;" onclick="openOW('tidur')">🌙 Susah Tidur</button>
-                </div>
-            </div>
-
-            <div class="card bento-full">
-                <span class="label">Gembok Rahasia</span>
-                <p class="card-text"><strong>Pertanyaan:</strong> Di mana tempat pertama kita bertemu di 2026?</p>
-                <input type="text" class="app-input" id="riddleInput" placeholder="Ketik jawabannya di sini...">
-                <button class="btn-pill" onclick="checkRiddle()">Buka Gembok 🔓</button>
-                <div id="riddleMsg" style="font-size:12px;color:#ffb4c8;margin-top:8px;"></div>
-                <div class="secret-box" id="riddleSecret">
-                    <strong style="color:var(--lavender);">Yeay, bener! Gemboknya kebuka 💜</strong><br>
-                    Inget nggak hari itu di Alwa sambil minum Nescafe Es Cap? Dari momen sederhana itu, ternyata jadi awal cerita paling seru di hidupku. Makasih ya, Mella!
-                </div>
-            </div>
-
-            <div class="card bento-full" style="text-align:center;">
-                <span class="label">Tombol Kangen</span>
-                <button class="btn-pill" onclick="sendLove()">Pencet Kalau Kangen 💜</button>
-                <div id="missYouMsg" style="font-size:12.5px;color:var(--lavender);margin-top:10px;min-height:18px;"></div>
-            </div>
-        </div>
-    </div>
-
-</main>
-
-<!-- FLOATING MUSIC PLAYER -->
-<audio id="bgMusic" src="Banda%20Neira%20Sampai%20Jadi%20Debu.mp3" loop preload="auto"></audio>
-<div class="music-pill" onclick="toggleMusic()">
-    <div class="m-icon" id="musicIcon">▶</div>
-    <div class="m-info">
-        <span class="m-title">Sampai Jadi Debu</span>
-        <span class="m-sub" id="musicStatus">Banda Neira · Putar</span>
-    </div>
-</div>
-
-<!-- BOTTOM APP DOCK -->
-<nav class="bottom-dock" id="bottomDock">
-    <button class="dock-btn active" data-tab="home" onclick="switchTab('home')"><span class="icon">🏠</span><span>Beranda</span></button>
-    <button class="dock-btn" data-tab="story" onclick="switchTab('story')"><span class="icon">📖</span><span>Cerita</span></button>
-    <button class="dock-btn" data-tab="memories" onclick="switchTab('memories')"><span class="icon">📸</span><span>Galeri</span></button>
-    <button class="dock-btn" data-tab="routine" onclick="switchTab('routine')"><span class="icon">✨</span><span>Kita</span></button>
-    <button class="dock-btn" data-tab="letter" onclick="switchTab('letter')"><span class="icon">💌</span><span>Surat</span></button>
-</nav>
-
-<!-- MODAL: SURAT RAHASIA -->
-<div class="modal-bg" id="letterModal" onclick="if(event.target===this)closeModal('letterModal')">
-    <div class="modal-sheet">
-        <button class="modal-close" onclick="closeModal('letterModal')">&times;</button>
-        <h3>Untuk Mella,</h3>
-        <p>Mella, aku mau bilang sesuatu yang udah lama banget nyangkut di kepalaku.</p>
-        <p>Pertama, makasih banyak ya buat semuanya. Makasih udah mau sabar sama aku, udah sering banget ngurusin aku kalau aku main ke kost—mulai dari beliin rokok, kopi, makanan, sampai hal paling berat kayak bantu ngelunasin utangku yang 300 ribu kemarin. Jujur aku nggak pernah ngelupain kebaikan kamu itu, dan aku selalu ngerasa berutang budi banget sama kamu.</p>
-        <p>Kedua, aku minta maaf ya. Maaf kalau selama ini aku masih jauh dari harapan atau ekspektasi kamu, apalagi dibandingin sama orang-orang atau masa lalu kamu sebelumnya. Kadang aku suka ngerasa belum pantas aja buat kamu, ngerasa masih banyak kurangnya, sampai mikir apa aku emang sekurang itu ya di mata kamu? Tapi percayalah, sekecil apa pun yang aku lakuin, aku selalu usahain semampuku buat kamu.</p>
-        <p>Aku juga minta maaf kalau selama ini ada sikap atau kata-kataku yang nggak sengaja bikin kamu sakit hati. Pas kamu tanya <i>"kamu sayang aku nggak?"</i> dan kamu nggak percaya pas aku bilang iya, jujur aku bingung banget harus pakai cara apa lagi biar kamu yakin. Aku emang nggak jago ngerangkai kata-kata romantis atau nunjukinnya secara berlebihan, tapi di dalam hatiku beneran cuma ada kamu. Nggak pernah sedikit pun terlintas di pikiranku buat ninggalin kamu atau main di belakang kamu.</p>
-        <p>Makanya tiap kali kamu cemburu atau minta udahan, aku selalu kepikiran banget. Bukan karena aku nggak peduli, tapi justru karena aku takut kehilangan kamu dan bingung gimana caranya biar kamu bisa ngerasa tenang sama aku.</p>
-        <p>Sekali lagi, makasih banyak ya udah bertahan sejauh ini sama aku yang masih banyak kurangnya ini. Aku sayang banget sama kamu, Mella. 💜</p>
-        <p style="margin-top:16px;color:var(--lavender);font-style:italic;">— Afda.</p>
-    </div>
-</div>
-
-<!-- MODAL: OPEN WHEN -->
-<div class="modal-bg" id="owModal" onclick="if(event.target===this)closeModal('owModal')">
-    <div class="modal-sheet">
-        <button class="modal-close" onclick="closeModal('owModal')">&times;</button>
-        <h3 id="owTitle">Untuk Mella,</h3>
-        <p id="owText"></p>
-        <p style="margin-top:16px;color:var(--lavender);font-style:italic;">— Afda.</p>
-    </div>
-</div>
-
-<!-- MODAL: LIGHTBOX -->
-<div class="modal-bg" id="lightboxModal" onclick="if(event.target===this)closeModal('lightboxModal')">
-    <button class="modal-close" style="top:20px;right:20px;" onclick="closeModal('lightboxModal')">&times;</button>
-    <img id="lightboxImg" class="lightbox-img" src="" alt="Kenangan">
-</div>
-
-<script>
-/* GREETING OTOMATIS */
-(function setGreeting() {
-    const h = new Date().getHours();
-    let greet = "Selamat malam, Mella 💜";
-    if (h >= 4 && h < 11) greet = "Selamat pagi, Mella ☀️";
-    else if (h >= 11 && h < 15) greet = "Selamat siang, Mella ✨";
-    else if (h >= 15 && h < 18) greet = "Selamat sore, Mella 🌤️";
-    document.getElementById('appGreeting').textContent = greet;
-})();
-
-/* TAB NAVIGATION */
-function switchTab(id) {
-    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-    document.getElementById('tab-' + id).classList.add('active');
-    document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-/* PIN LOCK */
-const SECRET_PIN = "131126";
-if (sessionStorage.getItem("melda_unlocked") === "true") {
-    document.getElementById("pinOverlay").classList.add("unlocked");
-}
-function checkPin() {
-    if (document.getElementById("pinInput").value.trim() === SECRET_PIN) {
-        sessionStorage.setItem("melda_unlocked", "true");
-        document.getElementById("pinOverlay").classList.add("unlocked");
-    } else {
-        document.getElementById("pinError").textContent = "PIN belum tepat, coba tanggal spesial kita ya ✨";
+    // Cek PIN
+    function cekPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === PIN_BENAR) {
+        document.getElementById("stepPin").classList.add("hidden");
+        document.getElementById("stepRiddle").classList.remove("hidden");
+      } else {
+        document.getElementById("pinErr").textContent = "PIN salah, coba inget-inget lagi ya.";
+      }
     }
-}
-document.getElementById("pinInput").addEventListener("keypress", e => { if (e.key === "Enter") checkPin(); });
 
-/* MUSIC */
-const bgMusic = document.getElementById("bgMusic");
-let isPlaying = false;
-function toggleMusic() {
-    if (isPlaying) {
-        bgMusic.pause(); isPlaying = false;
-        document.getElementById("musicIcon").textContent = "▶";
-        document.getElementById("musicStatus").textContent = "Banda Neira · Dijeda";
-    } else {
-        bgMusic.play().then(() => {
-            isPlaying = true;
-            document.getElementById("musicIcon").textContent = "❚❚";
-            document.getElementById("musicStatus").textContent = "Banda Neira · Diputar";
-        }).catch(() => {});
+    // Cek Teka-teki
+    function cekRiddle() {
+      const val = document.getElementById("riddleInput").value.trim().toLowerCase();
+      if (JAWABAN_RIDDLE.includes(val)) {
+        document.getElementById("lockScreen").classList.add("hidden");
+        document.getElementById("appMain").classList.remove("hidden");
+        initApp();
+      } else {
+        document.getElementById("riddleErr").textContent = "Belum tepat, coba lagi!";
+      }
     }
-}
 
-/* COUNTERS */
-const startDate = new Date("2026-11-13T00:00:00").getTime();
-function updateTimers() {
-    const diff = Math.max(0, Date.now() - startDate);
-    document.getElementById("cDays").textContent = Math.floor(diff / 86400000);
-    document.getElementById("cHours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
-    document.getElementById("cMinutes").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
-    document.getElementById("cSeconds").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
-}
-setInterval(updateTimers, 1000); updateTimers();
+    // Inisialisasi Sapaan & Hitung Hari
+    function initApp() {
+      const jam = new Date().getHours();
+      let sapa = "Halo, Mella";
+      if (jam >= 4 && jam < 11) sapa = "Selamat Pagi, Mella ☀️";
+      else if (jam >= 11 && jam < 15) sapa = "Selamat Siang, Mella 🌤️";
+      else if (jam >= 15 && jam < 18) sapa = "Selamat Sore, Mella 🌇";
+      else sapa = "Selamat Malam, Mella 🌙";
+      document.getElementById("sapaan").textContent = sapa;
 
-/* ON THIS DAY */
-(function checkOTD() {
-    const now = new Date(), d = now.getDate(), m = now.getMonth() + 1;
-    const b = document.getElementById('otdBanner');
-    let msg = "";
-    if (d === 16 && m === 1) msg = "🎉 Selamat Ulang Tahun, Mella! Semoga semua harapanmu terwujud 💜";
-    else if (d === 6 && m === 11) msg = "🎂 Hari ini ulang tahun Afda! Jangan lupa ucapin ya wkwk";
-    else if (d === 13) msg = "✨ Hari ini tanggal 13! Selamat tanggal jadian kita, Mella 💜";
-    if (msg) { b.textContent = msg; b.style.display = "block"; }
-})();
+      const sekarang = new Date();
+      const selisihHari = Math.floor((sekarang - TANGGAL_JADIAN) / (1000 * 60 * 60 * 24));
+      document.getElementById("hitungHari").innerHTML = `${Math.max(0, selisihHari)} Hari<br>Bersama`;
+    }
 
-/* SPECIAL COUNTDOWNS */
-(function buildCountdowns() {
-    const wrap = document.getElementById('specialCountdowns');
-    const events = [
-        { name: "Ultah Mella", m: 1, d: 16 },
-        { name: "Ultah Afda", m: 11, d: 6 },
-        { name: "Anniv Kita", m: 11, d: 13 }
+    // Acak Kegiatan Gabut
+    const listGabut = [
+      "Video call bentar yuk",
+      "Main Ludo King bareng",
+      "Nonton film atau Reels bareng",
+      "Bikin list tempat jalan-jalan",
+      "Cerita hal random hari ini"
     ];
-    const now = new Date(); now.setHours(0,0,0,0);
-    wrap.innerHTML = events.map(ev => {
-        let t = new Date(now.getFullYear(), ev.m - 1, ev.d);
-        if (t < now) t.setFullYear(now.getFullYear() + 1);
-        const diff = Math.ceil((t - now) / 86400000);
-        return `<div class="c-box"><span class="c-num">${diff === 0 ? '🎉' : diff}</span><span class="c-unit">${ev.name}</span></div>`;
-    }).join('');
-})();
-
-/* DAILY MESSAGE */
-const dailyMessages = [
-    "Jangan lupa minum air putih hari ini ya, Mella 💜",
-    "Kalau hari ini terasa berat, tarik napas dulu. Kamu hebat banget!",
-    "Inget, masih ada nasgor, seblak, sama naspad yang nunggu kita makan bareng 😂",
-    "Terima kasih sudah jadi alasan aku senyum hari ini.",
-    "Jangan begadang ya, besok masih banyak hal seru yang menunggu."
-];
-document.getElementById('dailyMsgBox').textContent = dailyMessages[Math.floor(Date.now() / 86400000) % dailyMessages.length];
-
-/* LOVE METER */
-let lovePct = 0;
-function boostLoveMeter() {
-    lovePct = lovePct >= 1000 ? 1000 : lovePct + 100;
-    document.getElementById('loveMeterText').textContent = lovePct >= 1000 ? "1000%+" : lovePct + "%";
-    document.getElementById('loveMeterBar').style.width = Math.min(100, lovePct / 10) + "%";
-    if (lovePct >= 1000) sendLove();
-}
-
-/* GABUT */
-const gabutIdeas = ["Beli Nescafe Es Cap ke Alwa!", "Gas makan Naspad atau Seblak!", "VC 10 menit sekarang yuk.", "Tebak-tebakan receh di WA!", "Makan Nasgor bareng nanti."];
-function spinGabut() { document.getElementById('gabutBox').textContent = gabutIdeas[Math.floor(Math.random() * gabutIdeas.length)]; }
-
-/* MOOD */
-const moodReplies = {
-    seneng: "Ikut seneng banget! Pertahanin terus senyumnya ya 💜",
-    kangen: "Sama, aku juga kangen! Pencet tombol kangen di tab Surat ya 🥺",
-    capek: "Istirahat dulu, minum air putih. Kamu sudah hebat banget hari ini ✨",
-    lapar: "Langsung pindah ke tab Kita buat acak menu makan! 🍜"
-};
-function setMood(m, btn) {
-    document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('moodReply').textContent = moodReplies[m];
-}
-
-/* HEALTH CHECKLIST (RESET HARIAN) */
-(function initHealth() {
-    const key = 'melda_health_' + new Date().toISOString().slice(0, 10);
-    const saved = JSON.parse(localStorage.getItem(key) || '{}');
-    const boxes = document.querySelectorAll('#healthList input');
-    const msg = document.getElementById('healthMsg');
-    function refresh() {
-        const done = [...boxes].filter(b => b.checked).length;
-        msg.textContent = done === boxes.length ? "Hebat banget hari ini! Makasih udah jaga badan ya, Mella 💜" : `${done}/${boxes.length} selesai. Pelan-pelan aja ya ✨`;
+    function acakGabut() {
+      document.getElementById("hasilGabut").textContent = listGabut[Math.floor(Math.random() * listGabut.length)];
     }
-    boxes.forEach(cb => {
-        if (saved[cb.dataset.h]) { cb.checked = true; cb.closest('.check-item').classList.add('done'); }
-        cb.addEventListener('change', () => {
-            saved[cb.dataset.h] = cb.checked;
-            localStorage.setItem(key, JSON.stringify(saved));
-            cb.closest('.check-item').classList.toggle('done', cb.checked);
-            refresh();
+
+    // Acak Menu Makan
+    const listMakan = [
+      "Nasi Padang", "Warmindo", "Bakmi Jawa", "Pecel Lele",
+      "Mie Gacoan", "Seblak", "Sate Ayam", "Soto hangat"
+    ];
+    function acakMakan() {
+      document.getElementById("hasilMakan").textContent = listMakan[Math.floor(Math.random() * listMakan.length)];
+    }
+
+    // Kirim Laporan Kesehatan
+    function kirimKesehatan() {
+      const makan = document.getElementById("cekMakan").checked ? "Sudah" : "Belum";
+      const air = document.getElementById("cekAir").checked ? "Sudah" : "Belum";
+      const istirahat = document.getElementById("cekIstirahat").checked ? "Sudah" : "Belum";
+      const keluhan = document.getElementById("keluhanKesehatan").value || "Tidak ada keluhan";
+      const isi = `Makan tepat waktu: ${makan}\nMinum cukup: ${air}\nIstirahat: ${istirahat}\nKeluhan: ${keluhan}`;
+      kirimRespons("Laporan Kesehatan Mella", isi);
+    }
+
+    // Fungsi Kirim Respons ke Email (via Web3Forms)
+    async function kirimRespons(judul, pesan) {
+      if (WEB3FORMS_ACCESS_KEY === "GANTI_DENGAN_ACCESS_KEY_WEB3FORMS") {
+        tampilToast("Simulasi sukses! (Pasang Access Key nanti biar masuk email)");
+        return;
+      }
+
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject: `[Untuk Mella] ${judul}`,
+            from_name: "Web untuk-mella",
+            message: pesan
+          })
         });
-    });
-    refresh();
-})();
-
-/* BUCKET LIST */
-document.querySelectorAll('#bucketList input').forEach(cb => {
-    const k = 'melda_bucket_' + cb.dataset.id;
-    if (localStorage.getItem(k) === 'true') { cb.checked = true; cb.closest('.check-item').classList.add('done'); }
-    cb.addEventListener('change', () => { localStorage.setItem(k, cb.checked); cb.closest('.check-item').classList.toggle('done', cb.checked); });
-});
-
-/* GALLERY */
-const TOTAL_PHOTOS = 53; let showAll = false;
-function renderPhotos() {
-    const limit = showAll ? TOTAL_PHOTOS : 6;
-    let html = "";
-    for (let i = 1; i <= limit; i++) {
-        html += `<div class="photo-card" onclick="openLightbox('foto${i}.jpg')"><img src="foto${i}.jpg" loading="lazy" alt="Kenangan ${i}"><div class="photo-tag">KENANGAN #${String(i).padStart(2,'0')}</div></div>`;
+        const data = await res.json();
+        if (data.success) tampilToast("Terkirim ke Afda! 💌");
+        else tampilToast("Gagal mengirim, coba lagi nanti.");
+      } catch (e) {
+        tampilToast("Koneksi bermasalah, coba lagi.");
+      }
     }
-    document.getElementById('autoMemoriesGrid').innerHTML = html;
-}
-function toggleAllMemories() {
-    showAll = !showAll; renderPhotos();
-    document.getElementById('toggleMemoriesBtn').textContent = showAll ? "Sembunyikan Sebagian ↑" : "Lihat Semua 53 Foto ↓";
-}
-renderPhotos();
 
-/* FOOD & GAME */
-const foodList = ["Mie Ayam / Bakso", "Nasi Goreng", "Seblak", "Ayam Geprek", "Sate", "Dimsum", "Soto", "Nasi Padang (Naspad)", "Warmindo", "Bakmi Jawa", "Pecel Lele", "Gacoan / Mie Pedas", "Terserah Kamu 😂"];
-function spinFood() {
-    const el = document.getElementById("foodResult"); let c = 0;
-    const t = setInterval(() => { el.textContent = foodList[Math.floor(Math.random() * foodList.length)]; if (++c > 12) clearInterval(t); }, 85);
-}
-const gameList = [
-    { q: "Siapa yang paling sering bingung mau makan apa?", a: "Jelas kita berdua, ujung-ujungnya balik ke nasgor/seblak/naspad 😂" },
-    { q: "Siapa yang paling sering bilang 'terserah'?", a: "Sudah tahu sendiri kan? 😝" },
-    { q: "Siapa yang paling gampang kangen?", a: "Aku sih, tiap buka HP yang kepikiran kamu duluan." }
-];
-let gIdx = 0;
-function nextGameQ() {
-    const i = gameList[gIdx++ % gameList.length];
-    document.getElementById('gameQuestion').textContent = i.q;
-    document.getElementById('gameAnswer').textContent = i.a;
-}
-
-/* WA REQUEST */
-function sendWARequest() {
-    const t = document.getElementById('reqText').value.trim();
-    if (!t) return alert("Tulis dulu mau request apa ya! 😊");
-    window.open("https://wa.me/6283105157273?text=" + encodeURIComponent("Halo Afda! Request dari The MELDA Archive: " + t), "_blank");
-}
-
-/* REASONS, OVERTHINK, OPEN WHEN, RIDDLE */
-const reasons = ["Cara kamu ketawa pas nonton DHOT DESIGN & TEKOTOK.", "Kamu bikin hal sederhana jadi terasa spesial.", "Obrolan random kita yang nggak ada habisnya.", "Karena kamu ya kamu, Mella."];
-let rIdx = 0;
-function nextReason() { document.getElementById('reasonText').textContent = reasons[rIdx++ % reasons.length]; }
-
-const overthinkNotes = [
-    "Di hatiku beneran cuma ada kamu, Mella. Nggak pernah kepikiran buat ninggalin atau nyari yang lain.",
-    "Tolong jaga badan kamu ya. Istirahat cukup, makan teratur, dan ikutin arahan dokter. Aku nggak mau kamu sakit.",
-    "Kalau aku kelihatan kurang pandai ngerangkai kata, bukan berarti aku nggak sayang. Aku selalu usahain yang aku bisa buat kamu.",
-    "Jangan bandingin diri kamu sama siapa pun. Buat aku, kesehatan dan ketenangan kamu jauh lebih penting dari apa pun."
-];
-let otIdx = 0;
-function nextOverthink() { document.getElementById('overthinkBox').textContent = overthinkNotes[otIdx++ % overthinkNotes.length]; }
-
-const owData = {
-    capek: ["Kalau kamu lagi capek...", "Tarik napas pelan-pelan ya. Nggak semua hal harus selesai hari ini. Kalau butuh ditemenin, chat aku aja."],
-    kangen: ["Kalau kamu lagi kangen...", "Buka lagi foto-foto kita di tab Galeri ya. Sabar sebentar, nanti kita ketemu dan ngobrol panjang lagi."],
-    bete: ["Kalau kamu lagi bete...", "Maafin aku ya kalau ada sikapku yang bikin nggak nyaman. Kita ngobrol pelan-pelan ya, aku nggak mau kita diem-dieman lama."],
-    tidur: ["Kalau susah tidur...", "Letakin HP sebentar habis baca ini ya. Putar lagu Banda Neira di bawah, tarik napas dalam-dalam. Selamat istirahat, Mella."]
-};
-function openOW(k) {
-    document.getElementById('owTitle').textContent = owData[k][0];
-    document.getElementById('owText').textContent = owData[k][1];
-    openModal('owModal');
-}
-
-function checkRiddle() {
-    const a = document.getElementById('riddleInput').value.trim().toLowerCase();
-    if (a.includes('alwa') || a.includes('alun alun wates') || a.includes('alun-alun wates')) {
-        document.getElementById('riddleMsg').textContent = "";
-        document.getElementById('riddleSecret').style.display = "block";
-    } else {
-        document.getElementById('riddleMsg').textContent = "Petunjuk: tempat pertama kita minum Nescafe Es Cap di 2026 😆";
+    function tampilToast(teks) {
+      const el = document.getElementById("toast");
+      el.textContent = teks;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3000);
     }
-}
-
-/* LOVE PARTICLES */
-function sendLove() {
-    const notes = ["Wopyuu banyakkk! 💜", "Sama, aku juga kangen! 🥰", "Cepetan ketemu & makan bareng yuk! 🍜"];
-    document.getElementById('missYouMsg').textContent = notes[Math.floor(Math.random() * notes.length)];
-    for (let i = 0; i < 20; i++) {
-        const p = document.createElement('span'); p.className = 'rain-p';
-        p.textContent = ['💜', '✨', '🤍', '⭐'][Math.floor(Math.random() * 4)];
-        p.style.left = Math.random() * 94 + 'vw'; p.style.fontSize = '22px';
-        p.style.animationDuration = (2 + Math.random() * 2) + 's';
-        document.body.appendChild(p); setTimeout(() => p.remove(), 4000);
-    }
-}
-
-/* MODALS & STARS */
-function openModal(id) { document.getElementById(id).classList.add('active'); }
-function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-function openLightbox(src) { document.getElementById('lightboxImg').src = src; openModal('lightboxModal'); }
-
-let v = parseInt(localStorage.getItem('melda_archive_visits') || '0', 10) + 1;
-localStorage.setItem('melda_archive_visits', v);
-document.getElementById('visitCount').textContent = v;
-
-const starsLayer = document.getElementById('starsLayer');
-for (let i = 0; i < 65; i++) {
-    const s = document.createElement('span'); s.className = 'twinkle-star';
-    const sz = Math.random() * 2.2 + 1;
-    s.style.width = s.style.height = sz + 'px';
-    s.style.left = Math.random() * 100 + 'vw'; s.style.top = Math.random() * 100 + 'vh';
-    s.style.animationDuration = (1.5 + Math.random() * 2.5) + 's';
-    starsLayer.appendChild(s);
-}
-</script>
+  </script>
 </body>
 </html>
